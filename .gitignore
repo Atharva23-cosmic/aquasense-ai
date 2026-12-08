@@ -1,0 +1,60 @@
+# =============================================================================
+# AquaSense AI — Git Ignore Rules (Security & Clean Repository Hygiene)
+# =============================================================================
+
+# 1. Secrets, Credentials & Environment Files (NEVER commit real credentials)
+.env
+.env.*
+*.env
+*.env.txt
+**/.env
+**/.env.*
+**/*.env.txt
+
+# Allow example templates to be tracked for collaborators
+!.env.example
+!**/.env.example
+
+# 2. Local SQLite Databases
+*.db
+*.sqlite
+*.sqlite3
+
+# 3. Python Virtual Environments & Bytecode Caches
+.venv/
+venv/
+ENV/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# 4. Node.js Dependencies, Build Outputs & TypeScript Incremental Cache
+node_modules/
+frontend/node_modules/
+frontend/dist/
+dist/
+frontend/tsconfig.tsbuildinfo
+*.tsbuildinfo
+npm-debug.log*
+
+# 5. Large Raw Datasets & Archives (Exceed GitHub's 100 MB file limit)
+*.csv
+!**/sample_*.csv
+!reports/*.csv
+*.zip
+*.tar.gz
+*.7z
+
+# 6. OS & Editor Artifacts
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json

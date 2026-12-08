@@ -1,0 +1,258 @@
+{
+  "generated_at": "2026-12-07T17:23:11.864465+00:00",
+  "dataset_name": "waterborne_disease_dataset.csv",
+  "dataset_total_rows": 1048575,
+  "sampled_rows_used": 100000,
+  "train_size": 80000,
+  "test_size": 20000,
+  "target_definition": {
+    "positive_class_1": "Lower-Risk WQI Band (water_quality_index >= 60.0)",
+    "negative_class_0": "Elevated-Risk WQI Band (water_quality_index <= 45.0)",
+    "class_balance_in_sample": {
+      "class_1_count": 40061,
+      "class_0_count": 59939
+    }
+  },
+  "features_used": [
+    "ph",
+    "tds_mg_l",
+    "turbidity_ntu",
+    "avg_temperature_c",
+    "water_source"
+  ],
+  "excluded_features_leakage_prevention": [
+    "water_quality_index",
+    "disease",
+    "fecal_coliform_per_100ml",
+    "total_coliform_per_100ml",
+    "bod_mg_l",
+    "dissolved_oxygen_mg_l",
+    "nitrate_mg_l",
+    "fluoride_mg_l",
+    "arsenic_ug_l",
+    "symptom_*"
+  ],
+  "selected_model": "Random Forest",
+  "models": {
+    "Random Forest": {
+      "cv_5fold": {
+        "accuracy_mean": 0.9999,
+        "accuracy_std": 0.0001,
+        "precision_mean": 0.9998,
+        "recall_mean": 1.0,
+        "f1_mean": 0.9999
+      },
+      "test_metrics": {
+        "accuracy": 1.0,
+        "precision": 0.9999,
+        "recall": 1.0,
+        "f1_score": 0.9999,
+        "roc_auc": 1.0
+      },
+      "confusion_matrix": {
+        "labels": [
+          "Elevated-Risk WQI Band (10-45)",
+          "Lower-Risk WQI Band (60-100)"
+        ],
+        "matrix": [
+          [
+            11987,
+            1
+          ],
+          [
+            0,
+            8012
+          ]
+        ],
+        "tn": 11987,
+        "fp": 1,
+        "fn": 0,
+        "tp": 8012
+      },
+      "permutation_importance": [
+        {
+          "feature": "turbidity_ntu",
+          "importance_mean": 0.46078,
+          "importance_std": 0.00298
+        },
+        {
+          "feature": "tds_mg_l",
+          "importance_mean": 0.33717,
+          "importance_std": 0.00321
+        },
+        {
+          "feature": "ph",
+          "importance_mean": 5e-05,
+          "importance_std": 2e-05
+        },
+        {
+          "feature": "avg_temperature_c",
+          "importance_mean": 0.0,
+          "importance_std": 0.0
+        },
+        {
+          "feature": "water_source",
+          "importance_mean": 0.0,
+          "importance_std": 0.0
+        }
+      ],
+      "model_feature_importance": [
+        {
+          "feature": "turbidity_ntu",
+          "importance": 0.66963
+        },
+        {
+          "feature": "tds_mg_l",
+          "importance": 0.22032
+        },
+        {
+          "feature": "ph",
+          "importance": 0.04864
+        },
+        {
+          "feature": "water_source_Piped",
+          "importance": 0.0381
+        },
+        {
+          "feature": "water_source_River",
+          "importance": 0.00768
+        },
+        {
+          "feature": "water_source_Pond",
+          "importance": 0.00743
+        },
+        {
+          "feature": "water_source_Borewell",
+          "importance": 0.00422
+        },
+        {
+          "feature": "avg_temperature_c",
+          "importance": 0.00171
+        },
+        {
+          "feature": "water_source_Open Well",
+          "importance": 0.00165
+        },
+        {
+          "feature": "water_source_Tanker",
+          "importance": 0.00038
+        },
+        {
+          "feature": "water_source_Rainwater",
+          "importance": 0.00024
+        }
+      ]
+    },
+    "XGBoost": {
+      "cv_5fold": {
+        "accuracy_mean": 0.9999,
+        "accuracy_std": 0.0001,
+        "precision_mean": 0.9998,
+        "recall_mean": 1.0,
+        "f1_mean": 0.9999
+      },
+      "test_metrics": {
+        "accuracy": 1.0,
+        "precision": 0.9999,
+        "recall": 1.0,
+        "f1_score": 0.9999,
+        "roc_auc": 1.0
+      },
+      "confusion_matrix": {
+        "labels": [
+          "Elevated-Risk WQI Band (10-45)",
+          "Lower-Risk WQI Band (60-100)"
+        ],
+        "matrix": [
+          [
+            11987,
+            1
+          ],
+          [
+            0,
+            8012
+          ]
+        ],
+        "tn": 11987,
+        "fp": 1,
+        "fn": 0,
+        "tp": 8012
+      },
+      "permutation_importance": [
+        {
+          "feature": "turbidity_ntu",
+          "importance_mean": 0.59717,
+          "importance_std": 0.00311
+        },
+        {
+          "feature": "tds_mg_l",
+          "importance_mean": 0.00141,
+          "importance_std": 0.00023
+        },
+        {
+          "feature": "ph",
+          "importance_mean": 6e-05,
+          "importance_std": 0.0
+        },
+        {
+          "feature": "water_source",
+          "importance_mean": 2e-05,
+          "importance_std": 6e-05
+        },
+        {
+          "feature": "avg_temperature_c",
+          "importance_mean": 0.0,
+          "importance_std": 0.0
+        }
+      ],
+      "model_feature_importance": [
+        {
+          "feature": "turbidity_ntu",
+          "importance": 0.92132
+        },
+        {
+          "feature": "tds_mg_l",
+          "importance": 0.04701
+        },
+        {
+          "feature": "water_source_Rainwater",
+          "importance": 0.01001
+        },
+        {
+          "feature": "water_source_Piped",
+          "importance": 0.00919
+        },
+        {
+          "feature": "ph",
+          "importance": 0.00523
+        },
+        {
+          "feature": "water_source_Borewell",
+          "importance": 0.00329
+        },
+        {
+          "feature": "water_source_River",
+          "importance": 0.00187
+        },
+        {
+          "feature": "water_source_Pond",
+          "importance": 0.00149
+        },
+        {
+          "feature": "water_source_Open Well",
+          "importance": 0.00038
+        },
+        {
+          "feature": "avg_temperature_c",
+          "importance": 0.00016
+        },
+        {
+          "feature": "water_source_Tanker",
+          "importance": 5e-05
+        }
+      ]
+    }
+  },
+  "scientific_limitation_notice": "Empirical audit of waterborne_disease_dataset.csv confirmed synthetic bimodal WQI banding ([10-45] vs [60-100], 0 rows in (45, 60)) with near-zero within-band correlation to physicochemical features, and turbidity_ntu separation at 8.0 NTU (above BIS IS 10500:2012 permissible 5.0 NTU). Therefore, high benchmark metrics reflect separability of the synthetic generator bands and MUST NOT be interpreted as a certified drinking-water potability classifier. Real laboratory-labelled water samples are required for certified Safe/Unsafe ML classification.",
+  "saved_model_path": "ml/saved_models/benchmark_pipeline.joblib"
+}

@@ -1,0 +1,367 @@
+================================================================================
+                        AQUASENSE AI — PROJECT REPORT
+        Smart Water Quality Monitoring & Risk Assessment (Phase 1)
+                 EXTERNAL EXAMINATION & VIVA STUDY GUIDE
+================================================================================
+
+Academic Details : BE (Information Technology) — Final-Year Project (Group PR2026_27/22)
+Students         : Shrinivas Adhav (IT4001), Atharva Autkar (IT4002), Vedant Ingole (IT4030)
+Guide            : Prof. Pravin Kamble
+Institute        : Trinity College of Engineering and Research, Pune
+Pilot Region     : Pune, Maharashtra, India
+Current Scope    : Phase 1 (Full-Stack Software, Data Analytics & ML Prototype)
+
+================================================================================
+1. PROJECT OVERVIEW (WHAT AQUASENSE AI DOES)
+================================================================================
+
+AquaSense AI is a full-stack, location-aware water-quality monitoring and risk
+assessment web platform designed for drinking-water screening, with Pune,
+Maharashtra as the pilot region.
+
+Why this problem matters:
+  * Traditional laboratory testing takes 24–72 hours (sample collection,
+    transport, incubation) and leaves unmonitored time gaps.
+  * In Phase 1 (this software system), users can manually enter key water
+    parameters (pH, TDS, Turbidity, Temperature, Water Source, and Pune/custom
+    location), receive an instant BIS IS 10500:2012 & WHO-compliant risk
+    assessment, trigger automated alerts, visualize Pune localities on a map,
+    inspect historical records, export CSVs, and evaluate ML benchmark models.
+  * Phase 2 (hardware integration with ESP32 + LoRa/Wi-Fi sensors and
+    waterborne disease outbreak prediction) is intentionally excluded from
+    Phase 1 execution, while modular interfaces are already prepared in code.
+
+================================================================================
+2. COMPLETE TECHNOLOGY STACK (LANGUAGES, FRAMEWORKS & LIBRARIES)
+================================================================================
+
++----------------------+-------------------------------------------------------+
+| Layer                | Technologies, Languages & Exact Purpose               |
++----------------------+-------------------------------------------------------+
+| Frontend Language    | TypeScript (v5.6.3), HTML5, CSS3                      |
+| Frontend Framework   | React (v18.3.1) with React Router DOM (v6.28.0)       |
+| Frontend Build Tool  | Vite (v6.x) — fast dev server & production bundler    |
+| Styling & Icons      | Tailwind CSS (v3.4.16) + Lucide React (v0.468.0)      |
+| Charts & Analytics   | Recharts (v2.15.4) — responsive line & bar charts     |
+| Geospatial Mapping   | Leaflet (v1.9.4) — interactive OpenStreetMap map      |
++----------------------+-------------------------------------------------------+
+| Backend Language     | Python (v3.14.6)                                      |
+| Backend Framework    | FastAPI (REST APIs) + Uvicorn (ASGI web server)       |
+| Validation & Schemas | Pydantic v2 — strict input validation (0–14 pH, etc.) |
+| ORM & Database       | SQLAlchemy (v2.1.x) + SQLite (`aquasense.db`)         |
+| Backend Testing      | Pytest + FastAPI TestClient                           |
++----------------------+-------------------------------------------------------+
+| Machine Learning     | Pandas, NumPy, Scikit-learn, XGBoost, Joblib          |
+| Standards Engine     | BIS IS 10500:2012 (Indian Standard) & WHO GDWQ        |
++----------------------+-------------------------------------------------------+
+
+Why this stack?
+  * React + TypeScript catches data-type mismatches at compile time before
+    running in the browser.
+  * FastAPI automatically validates JSON payloads via Pydantic, generates
+    OpenAPI/Swagger docs (/docs), and runs seamlessly with Python ML libraries.
+  * SQLite gives zero-configuration, persistent relational storage in a single
+    local file (`backend/aquasense.db`), ideal for reliable local demos.
+
+================================================================================
+3. SYSTEM ARCHITECTURE & DATA FLOW
+================================================================================
+
+    [ React + TypeScript Frontend (Port 5173) ]
+         |  (Vite proxy /api -> HTTP JSON & CSV requests)
+         v
+    [ FastAPI REST Backend (Port 8000) ]
+         |---> Validation Layer (Pydantic schemas reject invalid inputs: 422)
+         |---> Standards Engine (BIS IS 10500:2012 & WHO deterministic checks)
+         |---> ML Benchmark Service (loads benchmark_pipeline.joblib & JSON)
+         |---> Alert Rule Service (creates Critical / Warning alerts)
+         |---> Phase-2 Interfaces (protocol hooks for future ESP32 / Disease)
+         v
+    [ SQLite Database (`backend/aquasense.db`) ]
+         5 Tables:
+         1. sample_locations    (Pune pilot localities + lat/lon + custom locs)
+         2. water_samples       (sample_code, pH, TDS, turbidity, temp, origin)
+         3. prediction_results  (assessment_status, ML status, JSON checks)
+         4. alerts              (threshold exceedances, severity, acknowledged)
+         5. model_metadata      (evaluated ML metrics synced from JSON report)
+
+================================================================================
+4. DATASET AUDIT & MACHINE LEARNING MODULE (HONEST ENGINEERING)
+================================================================================
+
+Dataset Used: `waterborne_disease_dataset.csv`
+  * Total Size      : 1,048,575 rows × 41 columns (~209 MB)
+  * Missing Values  : 0 across all 41 columns
+  * Duplicate Rows  : 0 exact duplicates
+
+Two Critical Audit Discoveries (Done BEFORE training the ML model):
+  1. Pune Coordinate Mismatch:
+     - 1,697 rows are labelled `State="Maharashtra", district="Pune"`.
+     - However, only 99 / 1,697 (5.83%) actually fall inside Pune's geographic
+       bounding box (18.0–19.5° N, 73.3–75.2° E). Coordinates are scattered
+       uniformly across all of Maharashtra.
+     - Decision: Do NOT plot unverified CSV rows as confirmed Pune samples.
+       Instead, seed 10 real Pune localities with verified coordinates and
+       clearly label demonstration records as `DEMO_PUNE`.
+
+  2. Target-Variable Verification (`water_quality_index` & `disease`):
+     - `water_quality_index` only exists in two disconnected synthetic bands:
+       * Mode A: [60.0 – 100.0] -> 420,072 rows (100% `No_Disease`)
+       * Mode B: [10.0 – 45.0]  -> 628,503 rows (100% disease classes)
+       * Gap (45.0 – 60.0)      -> 0 rows!
+     - Within `No_Disease`, WQI has near-zero Pearson correlation (r ≈ ±0.002)
+       with pH, TDS, Turbidity, and Temperature.
+     - Decision: We do NOT falsely claim a certified Safe/Unsafe ML classifier.
+       * Certified ML Potability is reported honestly as `Assessment Unavailable`.
+       * Primary Safe / Moderate Risk / High Risk classification uses a
+         transparent BIS IS 10500:2012 & WHO Standards Engine.
+       * Random Forest and XGBoost are trained strictly as a Synthetic CSV
+         WQI-Band Benchmark (with leakage-free 5-fold CV and 80/20 split on
+         100,000 stratified rows using only Phase-1 inputs: pH, TDS, Turbidity,
+         Temperature, Water Source).
+       * Both models achieve ~99.99% F1 (`accuracy: 1.0`, `f1_score: 0.9999`,
+         `Random Forest` selected) because the synthetic dataset separates at
+         turbidity = 8.0 NTU — and this limitation is transparently explained on
+         the Model Performance page.
+
+================================================================================
+5. ALL 7 FRONTEND DASHBOARD PAGES EXPLAINED
+================================================================================
+
+The frontend uses a persistent left sidebar (`Layout.tsx`) with a clean white/
+light-slate scientific layout (`#F8FAFC` background, `#0F2942` Navy, `#0D9488`
+Teal) and a top status bar showing Pilot Region (`Pune, Maharashtra`) and
+`Sensors: Not Connected`.
+
+--------------------------------------------------------------------------------
+PAGE 1: Overview Dashboard (`/` — `OverviewDashboard.tsx`)
+--------------------------------------------------------------------------------
+Purpose: Executive summary of all water samples stored in SQLite.
+What is displayed:
+  * Origin Filter Toggle: Switch between `All Records`, `Manual Only`, and
+    `Demo Pune Only` so demo seed data is never confused with user entries.
+  * 4 KPI Cards (live from `GET /api/v1/dashboard/overview`):
+    1. Total Samples Analysed (plus Safe / Moderate Risk / High Risk counts)
+    2. Latest Water-Quality Assessment (status badge, origin badge, locality,
+       sample code, timestamp)
+    3. Average pH & Average TDS (mg/L)
+    4. Average Turbidity (NTU) with BIS reference note
+  * Charts (Recharts):
+    - Line Chart: Chronological Water-Quality Parameter Trends with metric
+      switcher (`Turbidity`, `pH`, `TDS`).
+    - Horizontal Bar Chart: Sample Distribution by Location.
+  * Recent Alerts Feed: Latest triggered alerts with direct link to `/alerts`.
+  * Quick Action Card: Direct buttons to Manual Assessment Form & Pune Map.
+
+--------------------------------------------------------------------------------
+PAGE 2: Water Quality Prediction (`/predict` — `WaterQualityPrediction.tsx`)
+--------------------------------------------------------------------------------
+Purpose: Manual entry and risk assessment of individual water samples.
+Inputs:
+  * pH (0–14 scale)
+  * TDS (mg/L)
+  * Turbidity (NTU)
+  * Temperature (°C)
+  * Water Source (`Tap`, `Borewell`, `Well`, `River`, `Other`)
+  * Location: Choose from curated Pune localities OR check "Enter custom
+    locality" to type a custom locality, region, and optional lat/lon.
+  * Checkbox: "Save sample, assessment, and threshold alerts to SQLite DB".
+  * Quick test buttons: Normal Tap, Moderate Borewell, High Risk River.
+
+What happens on submit (`POST /api/v1/predictions/assess`):
+  1. Displays primary BIS IS 10500:2012 / WHO Status Badge:
+     - `Safe` (all parameters within acceptable limits)
+     - `Moderate Risk` (caution/permissible range triggered)
+     - `High Risk` (maximum permissible limit exceeded)
+  2. Displays Certified ML Potability (`Assessment Unavailable`) AND the
+     Synthetic CSV WQI-Band Benchmark advisory side-by-side.
+  3. Shows non-certification disclaimer ("Advisory screening only — not a
+     certified laboratory drinking-water test").
+  4. Renders 4 individual Parameter Analysis Cards showing observed reading,
+     reference range, authoritative source citation (`BIS IS 10500:2012` /
+     `WHO GDWQ`), `Normal / Caution / Abnormal` badge, and plain-English reason.
+  5. If saved to DB, assigns sample code (`AQ-2026-XXXX`) and automatically
+     generates alerts for any Caution/Abnormal parameter.
+
+--------------------------------------------------------------------------------
+PAGE 3: Pune Monitoring (`/pune-monitoring` — `PuneMonitoring.tsx`)
+--------------------------------------------------------------------------------
+Purpose: Geospatial & locality-wise monitoring for the Pune pilot region.
+What is displayed:
+  * Coordinate Validation Guardrail Banner: Explains why unverified CSV rows
+    labelled Pune (only 5.83% inside Pune bbox) are excluded.
+  * Interactive Leaflet Map: OpenStreetMap view centered on Pune (`18.5204,
+    73.8567`) plotting all 10 curated Pune localities + any custom localities,
+    color-coded by latest assessment (`Teal = Safe`, `Amber = Moderate Risk`,
+    `Red = High Risk`). Clicking a marker opens a popup & selects that locality.
+  * Locality Sample Counts Panel: Clickable list of Pune localities showing
+    coordinates, sample count, and latest status badge.
+  * Add Locality Form (`POST /api/v1/locations`): Allows adding a new Pune
+    locality with latitude and longitude.
+  * Locality Trend Chart & Sample List: Shows chronological parameter trends
+    (when >= 2 samples exist) and detailed sample cards for the chosen area.
+
+--------------------------------------------------------------------------------
+PAGE 4: Sample History (`/history` — `SampleHistory.tsx`)  <-- DETAILED VIEW
+--------------------------------------------------------------------------------
+Purpose: Searchable, filterable audit log of all stored water samples and
+predictions, with server-side CSV export.
+
+How Sample History works & how it is shown step-by-step:
+  1. Data Fetching (`GET /api/v1/samples`):
+     - Whenever the page loads or any filter/page changes, the React component
+       calls `api.getSamples({ search, water_source, status, data_origin, page,
+       page_size: 15 })`.
+     - On the FastAPI backend (`sample_service.py -> query_samples`), SQLAlchemy
+       joins `water_samples` with `prediction_results`, applies all active SQL
+       filters, sorts newest-first (`collected_at DESC, id DESC`), and returns a
+       paginated JSON payload (`{ total, page, page_size, items }`).
+
+  2. Top Action Header & CSV Export:
+     - Shows page title + "Export Filtered CSV" button.
+     - Clicking "Export Filtered CSV" hits `GET /api/v1/samples/export` with
+       the exact same active filters (`search`, `water_source`, `status`,
+       `data_origin`), streaming a live `.csv` download
+       (`aquasense_samples_export.csv`) containing sample code, timestamp,
+       location, lat/lon, source, 4 readings, assessment status, ML status,
+       data origin, and certification flag.
+
+  3. 5-Control Search & Filter Bar:
+     - Search Box: Matches partial text against `sample_code` (`AQ-2026-...`),
+       `location_label` (e.g., `Kothrud`), or `water_source` (`Tap`).
+     - Water Source Dropdown: `All Sources`, `Tap`, `Borewell`, `Well`,
+       `River`, `Other`.
+     - Risk Status Dropdown: `All Risk Statuses`, `Safe`, `Moderate Risk`,
+       `High Risk`, `Assessment Unavailable`.
+     - Origin Dropdown: `All Origins`, `Manual Entry Only` (`USER_MANUAL`),
+       `Demo Pune Only` (`DEMO_PUNE`).
+     - Filter Submit Button: Resets pagination to Page 1 and refreshes results.
+
+  4. 10-Column Responsive Data Table:
+     Each row displays one complete sample record with aligned `tabular-nums`:
+     +----+------------------+-----------------------------------------------+
+     | #  | Column Name      | What Is Shown                                 |
+     +----+------------------+-----------------------------------------------+
+     | 1  | Sample ID        | Unique code like `AQ-2026-0014`               |
+     | 2  | Date & Time      | Formatted collection timestamp                |
+     | 3  | Location         | Locality & region (e.g., `Katraj, Pune...`)   |
+     | 4  | Source           | `Tap`, `Borewell`, `Well`, `River`, `Other`   |
+     | 5  | pH               | 2-decimal reading (e.g., `7.25`)              |
+     | 6  | TDS (mg/L)       | 1-decimal reading (e.g., `245.0`)             |
+     | 7  | Turb (NTU)       | 2-decimal reading (e.g., `0.90`)              |
+     | 8  | Temp (°C)        | 1-decimal reading (e.g., `24.1`)              |
+     | 9  | Assessment       | Color-coded `StatusBadge` (`Safe`/`Moderate`  |
+     |    |                  | /`High Risk`/`Assessment Unavailable`)        |
+     | 10 | Origin           | `OriginBadge`: solid Navy `Manual Entry` OR   |
+     |    |                  | dashed Slate `Demo Pune`                      |
+     +----+------------------+-----------------------------------------------+
+
+  5. Pagination Footer:
+     - Displays `Showing X of Y record(s)` on the left and `Previous`,
+       `Page A / B`, and `Next` controls on the right (15 rows per page).
+
+--------------------------------------------------------------------------------
+PAGE 5: Sensor Information (`/sensors` — `SensorInformation.tsx`)
+--------------------------------------------------------------------------------
+Purpose: Documents Phase-2 IoT hardware readiness honestly.
+What is displayed:
+  * Prominent Status Banner: `Not Connected – Hardware Integration Pending`.
+  * Explains that Phase 1 uses manual input / demo records while ESP32 hardware
+    and Wi-Fi/LoRa probes are deferred to Phase 2.
+  * 4 Specification Cards (`pH Sensor`, `TDS/EC Sensor`, `Optical Turbidity
+    Sensor`, `DS18B20 Temperature Sensor`) showing planned transducer, unit,
+    operating range, BIS/WHO limit, and current mode (`Manual Input / Demo`).
+  * Direct CTA button linking to `/predict` for manual testing.
+
+--------------------------------------------------------------------------------
+PAGE 6: Alerts & Notifications (`/alerts` — `AlertsNotifications.tsx`)
+--------------------------------------------------------------------------------
+Purpose: Tracks automated threshold alerts triggered by sample submissions.
+What is displayed:
+  * Filters: Severity (`All`, `Critical`, `Warning`) and State (`All`,
+    `Unacknowledged`, `Acknowledged`).
+  * Alert Cards: Severity badge, alert type (`THRESHOLD_EXCEEDANCE` or
+    `CAUTION_ADVISORY`), sample code, location, parameter + observed reading,
+    reference threshold + standard source, explanation message, timestamp, and
+    one-click `Acknowledge` button (`PATCH /api/v1/alerts/{id}/acknowledge`).
+
+--------------------------------------------------------------------------------
+PAGE 7: Model Performance (`/model-performance` — `ModelPerformance.tsx`)
+--------------------------------------------------------------------------------
+Purpose: Transparent ML evaluation dashboard with zero hardcoded numbers.
+What is displayed:
+  * Model Switcher: Toggle between `Random Forest (Selected)` and `XGBoost`.
+  * Target Verification & Limitation Notice: Explains the synthetic bimodal
+    WQI structure discovered during the dataset audit.
+  * 4 Summary Cards: Full CSV size (`1,048,575` rows), Stratified Sample
+    (`100,000`: `80,000` train / `20,000` test), Selected Algorithm, and Pune
+    Coordinate Audit (`99 / 1,697` = `5.83%`).
+  * Evaluation Metrics Grid: Accuracy, Precision, Recall, F1-Score, ROC-AUC,
+    plus 5-Fold Cross-Validation averages.
+  * 2×2 Confusion Matrix (TN, FP, FN, TP) & Recharts Permutation Feature
+    Importance bar chart.
+  * Leakage Prevention Panel listing included vs. excluded columns.
+
+================================================================================
+6. LIKELY EXTERNAL VIVA QUESTIONS & READY ANSWERS
+================================================================================
+
+Q1: Why did you choose FastAPI + React instead of Flask/Streamlit?
+A : Our Phase-1 prototype separates the frontend UI (React + TypeScript) from
+    the REST API backend (FastAPI) so the architecture is production-grade,
+    type-safe, and modular. In Phase 2, an ESP32 microcontroller can post JSON
+    directly to the same FastAPI backend without rewriting the UI.
+
+Q2: Why didn't you train a Safe/Unsafe potability model directly on `disease`
+    or `water_quality_index` from the CSV?
+A : Our empirical audit of `waterborne_disease_dataset.csv` proved that
+    `water_quality_index` has two synthetic disconnected bands ([10–45] for
+    disease rows, [60–100] for No_Disease, 0 rows between 45 and 60) with
+    near-zero within-band correlation (r ≈ 0.002) to pH, TDS, and turbidity.
+    Treating that as real potability ground truth would mislead users. So we
+    use BIS IS 10500:2012 & WHO standards for primary risk tiers, mark
+    certified ML potability as `Assessment Unavailable`, and report Random
+    Forest & XGBoost honestly as a Synthetic CSV WQI-Band Benchmark.
+
+Q3: How do you prevent data leakage in your ML pipeline?
+A : First, we exclude lab-only and clinical columns (`fecal_coliform`, `bod`,
+    `dissolved_oxygen`, `water_quality_index`, `disease`, `symptom_*`) so the
+    model only uses the 5 Phase-1 inputs (`ph`, `tds_mg_l`, `turbidity_ntu`,
+    `avg_temperature_c`, `water_source`). Second, we perform the 80/20
+    stratified train-test split BEFORE fitting `StandardScaler` and
+    `OneHotEncoder` inside a `scikit-learn` `Pipeline` and 5-fold CV.
+
+Q4: Why are CSV `Pune` rows not shown on the Pune Monitoring map?
+A : Out of 1,697 rows labelled `district="Pune"` in the CSV, only 99 (5.83%)
+    have coordinates inside Pune's actual bounding box—the rest scatter across
+    all of Maharashtra. To avoid false geospatial claims, we exclude them from
+    the map and seed 10 verified Pune localities with clearly badged
+    `Demo Pune` vs `Manual Entry` records.
+
+Q5: How does Sample History distinguish real user inputs from demo data?
+A : Every record in SQLite (`water_samples.data_origin`) stores either
+    `USER_MANUAL` or `DEMO_PUNE`. Sample History renders distinct `Manual Entry`
+    and `Demo Pune` badges and provides a filter dropdown plus matching CSV
+    export (`GET /api/v1/samples/export`).
+
+Q6: How will Phase 2 (ESP32 IoT & Disease Risk) integrate into this codebase?
+A : `backend/app/services/phase2_interfaces.py` defines clean Python Protocol
+    contracts (`TelemetryIngestionAdapter`, `DiseaseRiskPredictor`). An ESP32
+    endpoint can map sensor readings into the existing `sample_service`
+    assessment + SQLite + alert pipeline with zero schema changes.
+
+================================================================================
+7. QUICK VERIFICATION & DEMO COMMANDS
+================================================================================
+
+Run One-Click App Launcher (Backend Port 8000 + Frontend Port 5173):
+    cd "c:\Users\autka\OneDrive\Desktop\BE Project\AquaSense-AI"
+    .\start_aquasense.ps1
+
+Run Automated Backend Tests (5/5 passing):
+    cd "c:\Users\autka\OneDrive\Desktop\BE Project\AquaSense-AI"
+    .\.venv\Scripts\python.exe -m pytest backend\tests\test_api.py -v
+
+================================================================================
+                              END OF REPORT
+================================================================================
